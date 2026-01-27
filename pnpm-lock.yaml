@@ -5006,31 +5006,44 @@ importers:
         specifier: workspace:*
         version: link:../../../../../astro
 
-  packages/integrations/cloudflare/test/fixtures/linked-package-client:
+  packages/integrations/cloudflare/test/fixtures/manual-pages-support:
     dependencies:
       '@astrojs/cloudflare':
         specifier: workspace:*
         version: link:../../..
+      '@astrojs/mdx':
+        specifier: ^4.3.5
+        version: 4.3.13(astro@packages+astro)
       '@astrojs/react':
         specifier: workspace:*
         version: link:../../../../react
+      '@astrojs/vue':
+        specifier: workspace:*
+        version: link:../../../../vue
+      '@types/react':
+        specifier: ^18.3.24
+        version: 18.3.27
+      '@types/react-dom':
+        specifier: ^18.3.7
+        version: 18.3.7(@types/react@18.3.27)
+      '@vitejs/plugin-vue':
+        specifier: ^6.0.2
+        version: 6.0.3(vite@7.3.1(@types/node@24.10.9)(jiti@2.6.1)(lightningcss@1.30.2)(sass@1.97.2)(tsx@4.21.0)(yaml@2.8.2))(vue@3.5.26(typescript@5.9.3))
       astro:
         specifier: workspace:*
         version: link:../../../../../astro
-      clsx:
-        specifier: ^2.1.1
-        version: 2.1.1
-      my-lib:
-        specifier: file:packages/my-lib
-        version: link:packages/my-lib
       react:
-        specifier: ^19.0.0
-        version: 19.2.3
+        specifier: ^18.3.1
+        version: 18.3.1
       react-dom:
-        specifier: ^19.0.0
-        version: 19.2.3(react@19.2.3)
-
-  packages/integrations/cloudflare/test/fixtures/linked-package-client/packages/my-lib: {}
+        specifier: ^18.3.1
+        version: 18.3.1(react@18.3.1)
+      sharp:
+        specifier: ^0.34.3
+        version: 0.34.5
+      vue:
+        specifier: ^3.5.25
+        version: 3.5.26(typescript@5.9.3)
 
   packages/integrations/cloudflare/test/fixtures/module-loader:
     dependencies:
