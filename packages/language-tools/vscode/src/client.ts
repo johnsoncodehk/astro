@@ -5,8 +5,6 @@ import {
 	activateAutoInsertion,
 	activateFindFileReferences,
 	activateReloadProjects,
-	activateTsConfigStatusItem,
-	activateTsVersionStatusItem,
 	createLabsInfo,
 	getTsdk,
 } from '@volar/vscode';
@@ -22,6 +20,13 @@ type InitOptions = {
 } & Record<string, unknown>;
 
 export async function activate(context: vscode.ExtensionContext): Promise<LabsInfo> {
+	// Activate the TypeScript extension to enable TS Plugin features for .astro files
+	// This allows the Astro TS Plugin to be loaded by the native tsserver
+	const tsExtension = vscode.extensions.getExtension('vscode.typescript-language-features');
+	if (tsExtension) {
+		await tsExtension.activate();
+	}
+
 	const runtimeConfig = vscode.workspace.getConfiguration('astro.language-server');
 
 	const { workspaceFolders } = vscode.workspace;
@@ -94,8 +99,10 @@ export async function activate(context: vscode.ExtensionContext): Promise<LabsIn
 	activateAutoInsertion('astro', client);
 	activateFindFileReferences('astro.findFileReferences', client);
 	activateReloadProjects('astro.reloadProjects', client);
-	activateTsConfigStatusItem('astro', 'astro.openTsConfig', client);
-	activateTsVersionStatusItem('astro', 'astro.selectTypescriptVersion', context, (text) => text);
+
+	// Note: TypeScript status items (tsconfig, version) are now handled by the native
+	// TypeScript extension through the TS Plugin, so we don't need to activate them here.
+	// The TS Plugin provides these features automatically for .astro files.
 
 	const volarLabs = createLabsInfo(protocol);
 	volarLabs.addLanguageClient(client);

@@ -44,6 +44,7 @@ export class AstroVirtualCode implements VirtualCode {
 	mappings!: CodeMapping[];
 	embeddedCodes!: VirtualCode[];
 	codegenStacks = [];
+	hasCompilationErrors = false;
 
 	constructor(
 		public fileName: string,
@@ -70,5 +71,8 @@ export class AstroVirtualCode implements VirtualCode {
 		const tsx = astro2tsx(this.snapshot.getText(0, this.snapshot.getLength()), this.fileName);
 
 		this.embeddedCodes.push(tsx.virtualFile);
+
+		// Check for compilation errors
+		this.hasCompilationErrors = tsx.diagnostics.some((diag) => diag.severity === 1);
 	}
 }

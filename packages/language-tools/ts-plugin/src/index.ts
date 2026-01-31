@@ -1,8 +1,10 @@
 import type { LanguagePlugin } from '@volar/language-core';
 import { createLanguageServicePlugin } from '@volar/typescript/lib/quickstart/createLanguageServicePlugin.js';
+import { enhanceCompletions } from './completions.js';
+import { enhanceSemanticDiagnostics } from './diagnostics.js';
 import type { CollectionConfig } from './frontmatter.js';
 import { getFrontmatterLanguagePlugin } from './frontmatter.js';
-import { getLanguagePlugin } from './language.js';
+import { AstroVirtualCode, getLanguagePlugin } from './language.js';
 
 export = createLanguageServicePlugin((ts, info) => {
 	let collectionConfig = undefined;
@@ -21,11 +23,48 @@ export = createLanguageServicePlugin((ts, info) => {
 		if (err && (err as any).code !== 'ENOENT') console.error(err);
 	}
 
-	let languagePlugins: LanguagePlugin<string>[] = [getLanguagePlugin()];
+	const languagePlugins: LanguagePlugin<string>[] = [getLanguagePlugin()];
 
 	if (collectionConfig) {
 		languagePlugins.push(getFrontmatterLanguagePlugin([collectionConfig]));
 	}
+
+	// Decorate the language service with Astro-specific enhancements
+	const languageService = info.languageService;
+
+	// Store original methods
+	const getCompletionsAtPosition = languageService.getCompletionsAtPosition.bind(languageService);
+	const getSemanticDiagnostics = languageService.getSemanticDiagnostics.bind(languageService);
+
+	// Override with enhanced versions
+	languageService.getCompletionsAtPosition = (fileName, position, options, formattingSettings) => {
+		const completions = getCompletionsAtPosition(fileName, position, options, formattingSettings);
+
+		// Only enhance completions for .astro files
+		if (fileName.endsWith('.astro')) {
+			return enhanceCompletions(completions);
+		}
+
+		return completions;
+	};
+
+	languageService.getSemanticDiagnostics = (fileName) => {
+		const diagnostics = getSemanticDiagnostics(fileName);
+
+		// Only enhance diagnostics for .astro files
+		if (fileName.endsWith('.astro')) {
+			// Get the virtual code to check for compilation errors and get TSX line count
+			const program = languageService.getProgram();
+			const sourceFile = program?.getSourceFile(fileName);
+
+			// Try to get the TSX line count from the virtual code
+			// For now, we'll apply basic enhancements without line filtering
+			// as the virtual code context is not directly available here
+			return enhanceSemanticDiagnostics(diagnostics);
+		}
+
+		return diagnostics;
+	};
 
 	return {
 		languagePlugins,

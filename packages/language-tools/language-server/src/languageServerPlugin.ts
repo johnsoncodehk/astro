@@ -9,7 +9,6 @@ import {
 import { create as createCssService } from 'volar-service-css';
 import { create as createEmmetService } from 'volar-service-emmet';
 import { create as createPrettierService } from 'volar-service-prettier';
-import { create as createTypeScriptTwoSlashService } from 'volar-service-typescript-twoslash-queries';
 import { URI } from 'vscode-uri';
 import { getAstroLanguagePlugin } from './core';
 import { type CollectionConfig, getFrontmatterLanguagePlugin } from './core/frontmatterHolders.js';
@@ -18,8 +17,6 @@ import { getVueLanguagePlugin } from './core/vue.js';
 import { getPrettierPluginPath, importPrettier } from './importPackage.js';
 import { create as createAstroService } from './plugins/astro.js';
 import { create as createHtmlService } from './plugins/html.js';
-import { create as createTypeScriptServices } from './plugins/typescript/index.js';
-import { create as createTypescriptAddonsService } from './plugins/typescript-addons/index.js';
 import { create as createYAMLService } from './plugins/yaml.js';
 
 export function getLanguagePlugins(collectionConfig: CollectionConfig) {
@@ -39,15 +36,12 @@ export function getLanguageServicePlugins(
 	collectionConfig: CollectionConfig,
 	initializeParams?: InitializeParams,
 ) {
+	// TypeScript services are now handled by the TS Plugin
+	// Only non-TypeScript services are provided by the language server
 	const LanguageServicePlugins = [
 		createHtmlService(),
 		createCssService(),
 		createEmmetService(),
-		...createTypeScriptServices(ts, {
-			disableAutoImportCache: initializeParams?.initializationOptions?.disableAutoImportCache,
-		}),
-		createTypeScriptTwoSlashService(ts),
-		createTypescriptAddonsService(),
 		createAstroService(),
 		getPrettierService(),
 		createYAMLService(collectionConfig),

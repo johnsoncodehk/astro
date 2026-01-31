@@ -51,7 +51,9 @@
       {
         "name": "astro-ts-plugin-bundle",
         "path": "./dist/astro-ts-plugin-bundle",
-        "enableForWorkspaceTypeScriptVersions": true
+        "enableForWorkspaceTypeScriptVersions": true,
+        "configNamespace": "typescript",
+        "languages": ["astro"]
       }
     ],
     "commands": [
